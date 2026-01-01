@@ -24,12 +24,21 @@ const AdminPanel = ({ onBack }) => {
   const [formData, setFormData] = useState({
     apiKey: '',
     toolName: '',
-    category: 'Gemini',
+    category: '',
     details: ''
   });
 
   const [editingId, setEditingId] = useState(null);
-  const categories = ['Gemini', 'GPT', 'Claude', 'Bharat Cloud AI'];
+  const [showCategorySuggestions, setShowCategorySuggestions] = useState(false);
+  
+  // Popular AI categories for suggestions
+  const categorySuggestions = [
+    'ChatGPT', 'Claude', 'Gemini', 'GPT-4', 'LLaMA', 'DeepSeek', 'Mistral', 'Mixtral',
+    'Falcon', 'Cohere', 'Qwen', 'DALL·E', 'Midjourney', 'Stable Diffusion', 'Leonardo AI',
+    'Runway ML', 'Pika Labs', 'Luma AI', 'Sora', 'ElevenLabs', 'PlayHT', 'Whisper',
+    'Jasper AI', 'Writesonic', 'Copy.ai', 'Ollama', 'LM Studio', 'Auto-GPT', 'LangChain',
+    'Hugging Face', 'TensorFlow', 'PyTorch', 'Bharat Cloud AI'
+  ];
 
   useEffect(() => {
     fetchData();
@@ -73,7 +82,24 @@ const AdminPanel = ({ onBack }) => {
       ...prev,
       [name]: value
     }));
+    
+    // Show suggestions when typing in category
+    if (name === 'category') {
+      setShowCategorySuggestions(value.length > 0);
+    }
   };
+
+  const handleCategorySelect = (category) => {
+    setFormData(prev => ({
+      ...prev,
+      category: category
+    }));
+    setShowCategorySuggestions(false);
+  };
+
+  const filteredSuggestions = categorySuggestions.filter(cat =>
+    cat.toLowerCase().includes(formData.category.toLowerCase())
+  );
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -101,9 +127,10 @@ const AdminPanel = ({ onBack }) => {
       setFormData({
         apiKey: '',
         toolName: '',
-        category: 'Gemini',
+        category: '',
         details: ''
       });
+      setShowCategorySuggestions(false);
 
       // Refresh data
       fetchData();
@@ -146,9 +173,10 @@ const AdminPanel = ({ onBack }) => {
     setFormData({
       apiKey: '',
       toolName: '',
-      category: 'Gemini',
+      category: '',
       details: ''
     });
+    setShowCategorySuggestions(false);
   };
 
   if (loading) {
@@ -269,22 +297,43 @@ const AdminPanel = ({ onBack }) => {
               />
             </div>
 
-            {/* Category Dropdown */}
+            {/* Category Input with Autocomplete */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Category <span className="text-red-500">*</span>
+                AI Category / Name <span className="text-red-500">*</span>
               </label>
-              <select
-                name="category"
-                value={formData.category}
-                onChange={handleInputChange}
-                required
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-saffron focus:outline-none"
-              >
-                {categories.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
+              <div className="relative">
+                <input
+                  type="text"
+                  name="category"
+                  value={formData.category}
+                  onChange={handleInputChange}
+                  onFocus={() => setShowCategorySuggestions(formData.category.length > 0)}
+                  onBlur={() => setTimeout(() => setShowCategorySuggestions(false), 200)}
+                  required
+                  className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:border-saffron focus:outline-none"
+                  placeholder="e.g., ChatGPT, Gemini, Claude, Mistral, etc."
+                />
+                
+                {/* Autocomplete Suggestions */}
+                {showCategorySuggestions && filteredSuggestions.length > 0 && (
+                  <div className="absolute z-10 w-full mt-1 bg-white border-2 border-saffron rounded-lg shadow-xl max-h-60 overflow-y-auto">
+                    {filteredSuggestions.map((cat, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleCategorySelect(cat)}
+                        className="w-full px-4 py-2 text-left hover:bg-gradient-to-r hover:from-saffron hover:to-green hover:text-white transition-all text-sm"
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <p className="text-xs text-gray-500 mt-1">
+                💡 Type karo aur suggestions milenge, ya manually koi bhi AI naam daal sakte ho
+              </p>
             </div>
 
             {/* Details Textarea */}
